@@ -1,0 +1,108 @@
+﻿@model WeatherApp.Models.WeatherModel
+
+<style>
+    .fade-in {
+        animation: fade 0.8s ease-in-out;
+    }
+
+    keyframes fade {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .forecast-card {
+        transition: transform 0.2s ease;
+    }
+
+    .forecast-card:hover {
+        transform: scale(1.05);
+    }
+</style>
+
+<div class="container mt-5" style="max-width: 900px;">
+    <h2 class="text-center mb-4">Weather App</h2>
+
+    <form method="post" class="mb-4">
+        <div class="input-group input-group-lg shadow-sm">
+            <input type="text"
+                   name="city"
+                   class="form-control"
+                   placeholder="Search city (e.g. Cape Town)"
+                   required />
+
+            <button class="btn btn-primary px-4" id="searchBtn">
+                <span id="btnText">🔍</span>
+                <span id="spinner" class="spinner-border spinner-border-sm d-none"></span>
+            </button>
+
+        </div>
+    </form>
+
+     
+    @if (ViewBag.Error != null)
+    {
+        <div class="alert alert-danger text-center shadow-sm">
+            ❌ @ViewBag.Error
+        </div>
+    }
+
+
+    @if (Model != null)
+    {
+        <div class="card p-4 text-center mb-4 shadow-lg border-0">
+            <h2 class="fw-bold">@Model.City</h2>
+
+            <img src="@($"https://openweathermap.org/img/wn/{Model.Icon}@2x.png")"
+                 alt="Weather icon" />
+
+            <h1 class="display-4 fw-bold">@Model.Temperature °C</h1>
+
+            <p class="text-capitalize text-muted fs-5">
+                @Model.Description
+            </p>
+
+            <div class="d-flex justify-content-center gap-4 mt-3">
+                <div>
+                    🌡️ <strong>@Model.FeelsLike °C</strong><br />
+                    <small class="text-muted">Feels like</small>
+                </div>
+
+                <div>
+                    💧 <strong>@Model.Humidity %</strong><br />
+                    <small class="text-muted">Humidity</small>
+                </div>
+            </div>
+
+        </div>
+
+        <h4 class="mt-4">7-Day Forecast</h4>
+
+        <div class="row">
+            @foreach (var day in Model.Forecast)
+            {
+                <div class="col-md-2 col-6">
+                    <div class="card p-3 text-center shadow-sm mt-3 border-0">
+                        <strong>@day.Date.ToString("ddd")</strong>
+                        <img src="https://openweathermap.org/img/wn/@(day.Icon)2x.png" />
+                        <p class="fw-semibold">@day.Temperature °C</p>
+                        <small>@day.Description</small>
+                    </div>
+                </div>
+            }
+        </div>
+        <script>
+            const form = document.querySelector("form");
+            const spinner = document.getElementById("spinner");
+            const btnText = document.getElementById("btnText");
+            const searchBtn = document.getElementById("searchBtn");
+
+            form.addEventListener("submit", function () {
+                spinner.classList.remove("d-none");
+                btnText.classList.add("d-none");
+                searchBtn.disabled = true;
+            });
+        </script>
+
+    }
+</div>
+
